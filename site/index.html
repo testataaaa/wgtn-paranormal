@@ -5,56 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wellington Paranormal Sightings</title>
 <meta name="description" content="Seen a ghost, ghoul, vampire or UFO around Wellington? Log it on the map and get phone alerts when others do.">
-<meta name="theme-color" content="#efe9dc" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121014" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0d0b10">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231c1820'/%3E%3Cpath d='M10 25V14a6 6 0 0 1 12 0v11l-2-2-2 2-2-2-2 2-2-2z' fill='%23b8f26a'/%3E%3Ccircle cx='14' cy='15' r='1.4' fill='%231c1820'/%3E%3Ccircle cx='18' cy='15' r='1.4' fill='%231c1820'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Creepster&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 :root {
-  --paper: #efe9dc;
-  --surface: #faf6ec;
-  --sea: #e3dccb;
-  --ink: #1c1820;
-  --muted: #5e5663;
-  --line: #d2c9b6;
+  --paper: #0d0b10;
+  --surface: #17131c;
+  --sea: #201a27;
+  --ink: #ece6da;
+  --muted: #a69daa;
+  --line: #2e2735;
   --buoy: #b8f26a;
-  --buoy-ink: #1c1820;
-  --ghosts: #6d7bb0;
-  --creatures: #9b2335;
-  --ufo: #2f8a4a;
-  --other: #a8731b;
-  --link: #5a3f8f;
-  --danger: #b3261e;
-  --danger-bg: #fbe9e7;
-  --focus: #5a3f8f;
+  --buoy-ink: #0d0b10;
+  --glow: rgba(184, 242, 106, 0.55);
+  --ghosts: #c4ccff;
+  --creatures: #ec4d63;
+  --ufo: #9cf06b;
+  --other: #f0b85a;
+  --link: #c9a8ff;
+  --danger: #ff8a80;
+  --danger-bg: #3a1c1a;
+  --focus: #c9a8ff;
   --radius-lg: 18px;
   --radius-sm: 8px;
   --display: "IM Fell English", "Iowan Old Style", Georgia, serif;
   --caps: "IM Fell English SC", "IM Fell English", Georgia, serif;
+  --spooky: "Creepster", "IM Fell English SC", Georgia, serif;
   --body: "Atkinson Hyperlegible", "Verdana", "Segoe UI", sans-serif;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #121014;
-    --surface: #1c1820;
-    --sea: #241f29;
-    --ink: #ece6da;
-    --muted: #a69daa;
-    --line: #342d3a;
-    --ghosts: #a9b6ea;
-    --creatures: #e0606f;
-    --ufo: #8fe07a;
-    --other: #e3b25a;
-    --link: #c3a6f2;
-    --danger: #ff8a80;
-    --danger-bg: #3a1c1a;
-    --focus: #c3a6f2;
-    color-scheme: dark;
-  }
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
@@ -63,7 +45,10 @@ body {
   font-size: 16px;
   line-height: 1.45;
   color: var(--ink);
-  background: var(--paper);
+  background:
+    radial-gradient(ellipse 60% 40% at 85% -10%, rgba(201, 168, 255, 0.10), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    var(--paper);
   display: flex;
   flex-direction: column;
   padding-top: env(safe-area-inset-top, 0px);
@@ -77,7 +62,7 @@ a { color: var(--link); }
 .bar {
   display: flex; align-items: center; gap: 8px;
   padding: 10px 14px;
-  background: var(--paper);
+  background: transparent;
   border-bottom: 1px solid var(--line);
   position: relative; z-index: 1100;
 }
@@ -85,7 +70,7 @@ a { color: var(--link); }
 .brand svg { flex: none; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.1; min-width: 0; }
 .brand-place { font-size: 13px; color: var(--muted); }
-.brand-name { font-family: var(--caps); font-weight: 400; font-size: 21px; letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-name { font-family: var(--spooky); font-weight: 400; font-size: 25px; letter-spacing: 0.04em; color: var(--buoy); text-shadow: 0 0 12px var(--glow), 0 0 2px var(--glow); animation: flicker 9s infinite; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ghost {
   border: 1px solid var(--line); background: var(--surface);
   border-radius: 999px; padding: 7px 14px; cursor: pointer; font-weight: 700; font-size: 14px;
@@ -94,7 +79,7 @@ a { color: var(--link); }
 .ghost:hover { border-color: var(--muted); }
 @media (max-width: 520px) {
   .brand-place .long { display: none; }
-  .brand-name { white-space: normal; font-size: 17px; }
+  .brand-name { white-space: normal; font-size: 21px; }
   .ghost { padding: 6px 11px; font-size: 13px; }
 }
 
@@ -106,7 +91,7 @@ a { color: var(--link); }
 .panel {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 1000;
   height: 42%;
-  background: var(--paper);
+  background: linear-gradient(var(--paper), #0a080d);
   border-top-left-radius: var(--radius-lg); border-top-right-radius: var(--radius-lg);
   box-shadow: 0 -6px 24px rgba(20, 10, 30, 0.22);
   display: flex; flex-direction: column;
@@ -118,13 +103,33 @@ a { color: var(--link); }
 }
 .grip span { display: block; width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto; }
 .panel-head { padding: 4px 16px 10px; border-bottom: 1px solid var(--line); }
+.moon { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); margin: -4px 0 10px; }
+.moon svg { flex: none; filter: drop-shadow(0 0 6px rgba(236, 230, 218, 0.45)); }
+.moon.full { color: var(--ink); }
+.moon.full b { color: var(--creatures); font-weight: 700; }
 .panel-head h2 { font-family: var(--display); font-weight: 400; font-size: 25px; margin: 0 0 8px; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .chips + .chips { margin-top: 6px; }
 @media (max-width: 719px) and (orientation: portrait), (max-width: 599px) {
-  .panel { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
-  #feed { padding-bottom: 8px; }
-  .report { left: 16px; right: 16px; }
+  .layout .panel { height: 46%; }
+  .layout .panel.expanded { height: 86%; }
+  .layout #feed { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+  /* The button floats over the map, just above the list, so it never covers sightings. */
+  .layout .report { left: auto; right: 14px; bottom: calc(46% + 14px); padding: 10px 18px; font-size: 18px; }
+  .layout .panel.expanded ~ .report { left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .layout .panel.expanded #feed { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  /* Compact choice cards so the first step fits on one screen. */
+  #reportDlg .dlg-head { padding: 12px 16px 8px; }
+  #reportDlg .dlg-body { padding-left: 16px; padding-right: 16px; }
+  .species-grid { gap: 6px; }
+  .species-grid .opt label { padding: 7px 9px; }
+  .species-grid .opt label small { font-size: 12.5px; line-height: 1.25; }
+  #reportDlg .dlg-head h2 { font-size: 22px; }
+  #reportForm .dlg-body { padding-bottom: 10px; }
+  .step legend { margin-bottom: 6px; }
+  .step > fieldset:first-child { margin-top: 12px; }
+  .moon { margin-bottom: 8px; font-size: 13px; }
+  #reportDlg { height: 92vh; height: 92dvh; }
   .panel-head h2 { font-size: 19px; margin-bottom: 6px; }
   .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
   .chips::-webkit-scrollbar { display: none; }
@@ -144,13 +149,13 @@ a { color: var(--link); }
 #feed { list-style: none; margin: 0; padding: 0 0 110px; overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch; }
 .item { display: grid; grid-template-columns: 16px 1fr; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); scroll-margin-top: 8px; }
 .item .dot { margin-top: 6px; width: 14px; height: 14px; }
-.item.selected { background: var(--sea); }
+.item.selected { background: var(--sea); box-shadow: inset 3px 0 0 var(--buoy); }
 .item.hidden-item { opacity: 0.55; }
 .item-top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .item-top strong { font-size: 17px; }
 .count { font-weight: 700; color: var(--muted); }
 .ago { margin-left: auto; color: var(--muted); font-size: 14px; white-space: nowrap; }
-.new-flag { font-size: 12px; font-weight: 700; background: var(--buoy); color: var(--buoy-ink); border-radius: 4px; padding: 0 6px; }
+.new-flag { font-size: 12px; font-weight: 700; background: var(--buoy); color: var(--buoy-ink); border-radius: 4px; padding: 0 6px; box-shadow: 0 0 8px var(--glow); }
 .item-place { color: var(--muted); font-size: 15px; }
 .item-tags { font-size: 14px; margin-top: 2px; }
 .trouble-flag { color: var(--danger); font-weight: 700; font-size: 14px; margin-top: 4px; }
@@ -163,7 +168,7 @@ a { color: var(--link); }
 .small-btn[disabled] { opacity: 0.6; cursor: default; }
 .small-btn.danger { color: var(--danger); }
 .empty { padding: 24px 16px; color: var(--muted); }
-.empty strong { color: var(--ink); display: block; margin-bottom: 4px; font-size: 17px; }
+.empty strong { color: var(--ink); display: block; margin-bottom: 4px; font-family: var(--display); font-weight: 400; font-size: 21px; }
 
 /* Report button */
 .report {
@@ -171,10 +176,11 @@ a { color: var(--link); }
   background: var(--buoy); color: var(--buoy-ink);
   border: 2px solid var(--buoy-ink); border-radius: 999px;
   padding: 12px 20px; font-family: var(--caps); font-weight: 400; font-size: 19px;
-  box-shadow: 0 4px 0 var(--buoy-ink); cursor: pointer;
+  box-shadow: 0 4px 0 #3d5a1a, 0 0 22px var(--glow); cursor: pointer;
   transition: transform 0.1s ease;
+  animation: ecto 3.2s ease-in-out infinite;
 }
-.report:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--buoy-ink); }
+.report:active { transform: translateY(3px); box-shadow: 0 1px 0 #3d5a1a, 0 0 22px var(--glow); }
 
 /* Map pins */
 .pin-wrap { background: none; border: 0; }
@@ -182,7 +188,6 @@ a { color: var(--link); }
 .pin.trouble { border-color: var(--danger); }
 .pin.sel { transform: scale(1.35); }
 .heading { position: absolute; inset: -11px; pointer-events: none; }
-.pin.vanished { border-style: dashed; }
 .heading::before {
   content: ""; position: absolute; left: 50%; top: 0; transform: translateX(-50%);
   border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 8px solid #fff;
@@ -190,10 +195,35 @@ a { color: var(--link); }
 }
 .leaflet-popup-content { font-family: var(--body); margin: 10px 12px; }
 .leaflet-popup-content strong { font-size: 15px; }
-.leaflet-container { font-family: var(--body); }
-.leaflet-tile-pane { filter: sepia(0.35) saturate(0.6) contrast(0.95); }
-.dark-tiles .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.8) contrast(0.85) saturate(0.35); }
-.pin { box-shadow: 0 0 10px 2px color-mix(in srgb, var(--buoy) 45%, transparent), 0 1px 4px rgba(0,0,0,0.45); }
+.leaflet-container { font-family: var(--body); background: #0b0a0e; }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--surface); color: var(--ink); box-shadow: 0 0 18px rgba(201, 168, 255, 0.25); }
+.leaflet-bar a, .leaflet-bar a:hover { background: var(--surface); color: var(--ink); border-bottom-color: var(--line); }
+.leaflet-control-attribution { background: rgba(13, 11, 16, 0.7) !important; color: var(--muted); }
+.leaflet-control-attribution a { color: var(--link); }
+
+/* Fog drifting over the map, and a dark vignette */
+.fog { position: absolute; inset: 0; z-index: 450; pointer-events: none; overflow: hidden; box-shadow: inset 0 0 140px 30px rgba(0, 0, 0, 0.85); }
+.fog i { position: absolute; inset: -30%; background:
+  radial-gradient(ellipse 35% 20% at 30% 40%, rgba(210, 205, 230, 0.10), transparent 70%),
+  radial-gradient(ellipse 30% 18% at 70% 65%, rgba(210, 205, 230, 0.08), transparent 70%),
+  radial-gradient(ellipse 25% 15% at 50% 85%, rgba(184, 242, 106, 0.05), transparent 70%);
+  filter: blur(12px); animation: fogdrift 60s linear infinite alternate; }
+.fog i + i { animation-duration: 85s; animation-direction: alternate-reverse; transform: scale(1.3); opacity: 0.8; }
+body.picking .fog { opacity: 0.4; }
+
+@keyframes fogdrift { from { translate: -8% -3%; } to { translate: 8% 4%; } }
+@keyframes drift { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+@keyframes hover { 0%, 100% { translate: 0 0; } 25% { translate: 2px -2px; } 75% { translate: -2px -1px; } }
+@keyframes fade { 0%, 100% { opacity: 0.9; } 50% { opacity: 0.35; } }
+@keyframes ecto { 0%, 100% { box-shadow: 0 4px 0 #3d5a1a, 0 0 16px var(--glow); } 50% { box-shadow: 0 4px 0 #3d5a1a, 0 0 32px var(--glow); } }
+@keyframes flicker { 0%, 91%, 93%, 96%, 100% { opacity: 1; } 92%, 95% { opacity: 0.35; } 94% { opacity: 0.8; } }
+.leaflet-tile-pane { filter: invert(1) hue-rotate(200deg) brightness(0.62) contrast(0.95) saturate(0.25); }
+.pin { border-color: rgba(255,255,255,0.85); box-shadow: 0 0 14px 3px currentColor, 0 1px 4px rgba(0,0,0,0.6); }
+.pin.g-ghosts { color: rgba(196, 204, 255, 0.7); animation: drift 4.5s ease-in-out infinite; }
+.pin.g-creatures { color: rgba(236, 77, 99, 0.6); }
+.pin.g-ufo { color: rgba(156, 240, 107, 0.7); animation: hover 2.4s ease-in-out infinite; }
+.pin.g-other { color: rgba(240, 184, 90, 0.55); }
+.pin.vanished { border-style: dashed; animation: drift 4.5s ease-in-out infinite, fade 5s ease-in-out infinite; }
 
 /* Pin-drop mode */
 #picker { position: absolute; inset: 0; pointer-events: none; z-index: 1002; }
@@ -220,7 +250,7 @@ dialog {
   width: min(560px, 100vw); max-height: min(92vh, 900px);
   border-radius: var(--radius-lg); box-shadow: 0 10px 40px rgba(0,0,0,0.35);
 }
-dialog::backdrop { background: rgba(14, 10, 18, 0.6); }
+dialog::backdrop { background: rgba(5, 3, 8, 0.72); backdrop-filter: blur(2px); }
 @media (max-width: 640px) {
   dialog { width: 100vw; max-width: 100vw; max-height: 94vh; margin: auto 0 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 }
@@ -274,9 +304,30 @@ textarea { min-height: 84px; resize: vertical; }
 .alert-box[hidden] { display: none; }
 .form-error { color: var(--danger); font-weight: 700; margin-top: 12px; }
 .form-error:empty { display: none; }
-.submit-row { margin-top: 22px; display: flex; flex-direction: column; gap: 8px; }
-.submit-row .btn { width: 100%; padding: 14px; }
-.submit-row p { font-size: 14px; color: var(--muted); margin: 0; }
+/* Stepped report form */
+#reportDlg[open] { display: flex; flex-direction: column; }
+#reportForm { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+#reportForm .dlg-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 18px; }
+.step:focus { outline: none; }
+.step > fieldset:first-child { margin-top: 18px; }
+.step > .label.first { margin-top: 18px; }
+.step legend { font-size: 23px; }
+.send-note { margin-top: 18px !important; }
+.dlg-foot { flex: none; border-top: 1px solid var(--line); padding: 10px 18px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--paper); }
+.dlg-foot .form-error { margin: 0 0 8px; }
+.head-text { margin-right: auto; min-width: 0; }
+.head-text h2 { margin: 0; }
+.dlg-sub { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+.dlg-sub .linkish { font-size: 14px; margin-left: 4px; }
+.progress-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.progress { display: flex; gap: 6px; }
+.progress i { width: 26px; height: 4px; border-radius: 2px; background: var(--line); transition: background 0.2s; }
+.progress i.done { background: var(--buoy); box-shadow: 0 0 6px var(--glow); }
+.step-count { font-size: 13px; color: var(--muted); margin: 0; }
+.foot-btns { display: flex; gap: 8px; }
+.foot-btns .btn { padding: 13px 18px; }
+.foot-btns .primary { flex: 1; }
+.foot-btns #backBtn { background: transparent; color: var(--ink); border-color: var(--line); }
 .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 
 .topic { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
@@ -312,17 +363,18 @@ textarea { min-height: 84px; resize: vertical; }
 @media (max-height: 520px) {
   .bar { padding: 6px 12px; }
   .brand-place { display: none; }
-  .brand-name { font-size: 16px; }
+  .brand-name { font-size: 19px; }
   .brand svg { width: 28px; height: 28px; }
   .panel-head { padding-top: 10px; }
   .panel-head h2 { font-size: 18px; }
   .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
   .chip { flex: none; }
-  .report { padding: 9px 16px; font-size: 15px; }
+  .report { padding: 9px 16px; font-size: 16px; }
   dialog { max-height: 96vh; }
+  #reportDlg { height: 96vh; }
 }
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; scroll-behavior: auto !important; }
+  * { transition: none !important; scroll-behavior: auto !important; animation: none !important; }
 }
 </style>
 </head>
@@ -341,6 +393,7 @@ textarea { min-height: 84px; resize: vertical; }
     <button class="grip" id="grip" type="button" aria-expanded="false" aria-controls="feed"><span></span><span class="sr-only">Expand the sightings list</span></button>
     <div class="panel-head">
       <h2 id="feedTitle">Recent sightings</h2>
+      <p class="moon" id="moon"></p>
       <div class="chips" role="group" aria-label="Time range" id="timeChips">
         <button class="chip" data-hours="24" aria-pressed="false">24 hours</button>
         <button class="chip" data-hours="168" aria-pressed="false">7 days</button>
@@ -361,6 +414,7 @@ textarea { min-height: 84px; resize: vertical; }
 
   <div id="mapWrap">
     <div id="map" role="region" aria-label="Map of paranormal sightings around Wellington"></div>
+    <div class="fog" aria-hidden="true"><i></i><i></i></div>
     <div id="picker" hidden>
       <div class="picker-top">
         <p>Move the map so the pin sits where it happened.</p>
@@ -381,82 +435,89 @@ textarea { min-height: 84px; resize: vertical; }
 
 <dialog id="reportDlg" aria-labelledby="reportTitle">
   <form id="reportForm" novalidate>
-    <div class="dlg-head"><h2 id="reportTitle">Log a sighting</h2><button class="close" type="button" data-close aria-label="Close">&times;</button></div>
-    <div class="dlg-body">
-      <div class="pin-summary"><span id="pinSummary"></span><button type="button" class="linkish" id="movePin">Move pin</button></div>
+    <div class="dlg-head"><div class="head-text"><h2 id="reportTitle">Log a sighting</h2><p class="dlg-sub"><span id="pinSummary"></span> <button type="button" class="linkish" id="movePin">Move pin</button></p></div><button class="close" type="button" data-close aria-label="Close">&times;</button></div>
+    <div class="dlg-body" id="stepBody">
 
-      <fieldset>
-        <legend>What did you see?</legend>
-        <div class="species-grid" id="speciesGrid"></div>
-      </fieldset>
+      <section class="step" data-step="1" tabindex="-1">
+        <fieldset>
+          <legend>What did you see?</legend>
+          <div class="species-grid" id="speciesGrid"></div>
+        </fieldset>
+      </section>
 
-      <label class="label" for="count">How many?</label>
-      <p class="hint">How many figures, creatures or craft. Leave blank if you can't tell.</p>
-      <div class="stepper">
-        <button type="button" id="countDown" aria-label="One fewer">&minus;</button>
-        <input id="count" name="count" type="number" inputmode="numeric" min="1" max="500" placeholder="?">
-        <button type="button" id="countUp" aria-label="One more">+</button>
-      </div>
-
-      <fieldset>
-        <legend>Did anyone else see it?</legend>
-        <div class="seg" id="witnessSeg"></div>
-      </fieldset>
-
-      <fieldset>
-        <legend>What happened?</legend>
-        <p class="hint">Pick any that apply.</p>
-        <div class="seg" id="happeningSeg"></div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Which way did it go?</legend>
-        <p class="hint">Helps people nearby keep watch. Skip if unsure.</p>
-        <div class="compass" id="compass"></div>
-      </fieldset>
-
-      <fieldset>
-        <legend>When?</legend>
-        <div class="seg">
-          <div class="opt"><input type="radio" name="when" id="whenNow" value="now" checked><label for="whenNow">Right now</label></div>
-          <div class="opt"><input type="radio" name="when" id="whenEarlier" value="earlier"><label for="whenEarlier">Earlier</label></div>
+      <section class="step" data-step="2" tabindex="-1" hidden>
+        <fieldset>
+          <legend>What happened?</legend>
+          <p class="hint">Pick any that apply.</p>
+          <div class="seg" id="happeningSeg"></div>
+        </fieldset>
+        <label class="label" for="count">How many?</label>
+        <p class="hint">Figures, creatures or craft. Leave blank if you can't tell.</p>
+        <div class="stepper">
+          <button type="button" id="countDown" aria-label="One fewer">&minus;</button>
+          <input id="count" name="count" type="number" inputmode="numeric" min="1" max="500" placeholder="?">
+          <button type="button" id="countUp" aria-label="One more">+</button>
         </div>
-        <div id="earlierWrap" hidden style="margin-top:8px">
-          <label class="sr-only" for="sightedAt">Time of sighting</label>
-          <input type="datetime-local" id="sightedAt">
+      </section>
+
+      <section class="step" data-step="3" tabindex="-1" hidden>
+        <fieldset>
+          <legend>Which way did it go?</legend>
+          <p class="hint">Helps people nearby keep watch. Skip if unsure.</p>
+          <div class="compass" id="compass"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Did anyone else see it?</legend>
+          <div class="seg" id="witnessSeg"></div>
+        </fieldset>
+      </section>
+
+      <section class="step" data-step="4" tabindex="-1" hidden>
+        <fieldset>
+          <legend>When?</legend>
+          <div class="seg">
+            <div class="opt"><input type="radio" name="when" id="whenNow" value="now" checked><label for="whenNow">Right now</label></div>
+            <div class="opt"><input type="radio" name="when" id="whenEarlier" value="earlier"><label for="whenEarlier">Earlier</label></div>
+          </div>
+          <div id="earlierWrap" hidden style="margin-top:8px">
+            <label class="sr-only" for="sightedAt">Time of sighting</label>
+            <input type="datetime-local" id="sightedAt">
+          </div>
+        </fieldset>
+        <span class="label">Photo</span>
+        <p class="hint">Optional. Blurry is traditional, but sharp is more convincing.</p>
+        <div class="photo-row">
+          <span class="file-btn btn"><span id="photoLabel">Add a photo</span><input type="file" id="photo" accept="image/*"></span>
+          <img id="photoPreview" alt="Selected photo" hidden>
+          <button type="button" class="linkish" id="photoRemove" hidden>Remove</button>
         </div>
-      </fieldset>
+        <fieldset>
+          <legend>Was anyone hurt or in danger?</legend>
+          <div class="seg">
+            <div class="opt"><input type="checkbox" id="inDanger"><label for="inDanger">Someone was hurt or in danger</label></div>
+          </div>
+          <div class="alert-box" id="dangerNote" hidden>If anyone is hurt or in danger right now, call <a href="tel:111">111</a> first. For non-urgent police matters, such as an intruder who has left, call <a href="tel:105">105</a>.</div>
+        </fieldset>
+      </section>
 
-      <span class="label">Photo</span>
-      <p class="hint">Optional. Note in the notes if the photo has been edited or filtered.</p>
-      <div class="photo-row">
-        <span class="file-btn btn"><span id="photoLabel">Add a photo</span><input type="file" id="photo" accept="image/*"></span>
-        <img id="photoPreview" alt="Selected photo" hidden>
-        <button type="button" class="linkish" id="photoRemove" hidden>Remove</button>
-      </div>
+      <section class="step" data-step="5" tabindex="-1" hidden>
+        <label class="label first" for="notes">Anything else?</label>
+        <p class="hint">Optional. For example: a tall figure in grey by the old gate, gone when I looked back.</p>
+        <textarea id="notes" maxlength="500"></textarea>
+        <label class="label" for="reporter">Your name</label>
+        <p class="hint">Optional. Shown with the sighting. Aliases welcome.</p>
+        <input type="text" id="reporter" maxlength="40" autocomplete="given-name">
+        <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
+        <p class="hint send-note">Logging a sighting sends a phone alert to everyone subscribed.</p>
+      </section>
+    </div>
 
-      <fieldset>
-        <legend>Was anyone hurt or in danger?</legend>
-        <div class="seg">
-          <div class="opt"><input type="checkbox" id="inDanger"><label for="inDanger">Someone was hurt or in danger</label></div>
-        </div>
-        <div class="alert-box" id="dangerNote" hidden>If anyone is hurt or in danger right now, call <a href="tel:111">111</a> first. For non-urgent police matters, such as an intruder who has left, call <a href="tel:105">105</a>.</div>
-      </fieldset>
-
-      <label class="label" for="notes">Notes</label>
-      <p class="hint">Optional. For example: a tall figure in grey by the old gate, gone when I looked back.</p>
-      <textarea id="notes" maxlength="500"></textarea>
-
-      <label class="label" for="reporter">Your name</label>
-      <p class="hint">Optional. Shown with the sighting.</p>
-      <input type="text" id="reporter" maxlength="40" autocomplete="given-name">
-
-      <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
-
+    <div class="dlg-foot">
       <p class="form-error" id="formError" role="alert"></p>
-      <div class="submit-row">
-        <button class="btn primary" type="submit" id="submitBtn">Log sighting</button>
-        <p>Logging a sighting sends a phone alert to everyone subscribed.</p>
+      <div class="progress-row"><div class="progress" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p class="step-count" id="stepCount">Step 1 of 5</p></div>
+      <div class="foot-btns">
+        <button class="btn" type="button" id="backBtn" hidden>Back</button>
+        <button class="btn primary" type="submit" id="submitBtn">Next</button>
       </div>
     </div>
   </form>
@@ -492,7 +553,7 @@ textarea { min-height: 84px; resize: vertical; }
     <p><a href="/api/sightings?days=3650&amp;format=csv">Download all sightings (CSV)</a></p>
 
     <h3>About this site</h3>
-    <p>A community-run log of unexplained sightings around Wellington. Reports are not checked or verified, and many will have ordinary explanations. Sightings are shared publicly, so avoid including personal details in notes.</p>
+    <p>A community-run log of the unexplained around Wellington, run mostly for fun. Reports are not checked, and most will turn out to be possums, drones, reflections or the wind. Sightings are shared publicly, so avoid including personal details in notes.</p>
   </div>
 </dialog>
 
@@ -512,18 +573,18 @@ textarea { min-height: 84px; resize: vertical; }
 const KINDS = [
   { id: 'ghost', name: 'Ghost', group: 'ghosts', hint: 'A human figure, see-through or solid' },
   { id: 'apparition', name: 'Shadow figure or apparition', group: 'ghosts', hint: 'A dark shape, mist or partial figure' },
-  { id: 'poltergeist', name: 'Poltergeist activity', group: 'ghosts', hint: 'Things moving, knocks, doors opening' },
+  { id: 'poltergeist', name: 'Poltergeist activity', group: 'ghosts', hint: 'Things moving, knocks, doors opening by themselves' },
   { id: 'ghoul', name: 'Ghoul', group: 'creatures', hint: 'Lurking around graves or ruins' },
   { id: 'vampire', name: 'Vampire', group: 'creatures', hint: 'Pale, nocturnal, avoids mirrors' },
-  { id: 'werewolf', name: 'Werewolf', group: 'creatures', hint: 'Part human, part wolf' },
-  { id: 'cryptid', name: 'Unknown creature', group: 'creatures', hint: 'An animal you could not identify' },
-  { id: 'ufo_lights', name: 'Strange lights in the sky', group: 'ufo', hint: 'Lights moving in ways aircraft don\u2019t' },
+  { id: 'werewolf', name: 'Werewolf', group: 'creatures', hint: 'Part human, part wolf. Check the moon.' },
+  { id: 'cryptid', name: 'Unknown creature', group: 'creatures', hint: 'Definitely not a possum' },
+  { id: 'ufo_lights', name: 'Strange lights in the sky', group: 'ufo', hint: 'Not a plane, a drone or Venus (probably)' },
   { id: 'ufo_craft', name: 'UFO (craft)', group: 'ufo', hint: 'A solid object or craft' },
   { id: 'alien', name: 'Alien encounter', group: 'ufo', hint: 'A being, or contact of some kind' },
-  { id: 'other', name: 'Something unexplained', group: 'other', hint: 'Describe it in the notes' },
+  { id: 'other', name: 'Something unexplained', group: 'other', hint: 'Describe it in the notes, however odd' },
 ];
 const SP = Object.fromEntries(KINDS.map((k) => [k.id, k]));
-const HAPPENINGS = ['Floated or hovered', 'Vanished suddenly', 'Strange sounds or voices', 'Cold spot', 'Objects moved', 'Lights or electronics flickered', 'Followed me', 'Strange smell'];
+const HAPPENINGS = ['Floated or hovered', 'Vanished suddenly', 'Strange sounds or voices', 'Cold spot', 'Objects moved', 'Lights or electronics flickered', 'Followed me', 'Strange smell', 'Dog refused to go near it'];
 const DIR_WORDS = { N: 'north', NE: 'north-east', E: 'east', SE: 'south-east', S: 'south', SW: 'south-west', W: 'west', NW: 'north-west' };
 const DIR_DEG = { N: 0, NE: 45, E: 90, SE: 135, S: 180, SW: 225, W: 270, NW: 315 };
 const BOUNDS = { south: -41.65, north: -40.75, west: 174.35, east: 175.45 };
@@ -646,7 +707,7 @@ function setTiles() {
     }).addTo(map);
   }
   // OpenStreetMap has no dark style, so darken the tiles with a filter in dark mode.
-  map.getContainer().classList.toggle('dark-tiles', darkQuery.matches);
+  // Tiles are darkened with a CSS filter, as OpenStreetMap has no dark style.
 }
 setTiles();
 darkQuery.addEventListener?.('change', setTiles);
@@ -683,7 +744,7 @@ function render() {
   if (!list.length) {
     const label = { 24: '24 hours', 168: '7 days', 720: '30 days', 8760: 'year' }[state.hours] || 'this period';
     feed.append(el('li', { class: 'empty' },
-      el('strong', { text: state.loadedOnce ? `No sightings in the last ${label}.` : 'Loading sightings...' }),
+      el('strong', { text: state.loadedOnce ? `No sightings in the last ${label}. Suspiciously quiet.` : 'Summoning sightings...' }),
       state.loadedOnce ? 'Seen something you can\u2019t explain? Log it and everyone with alerts gets a notification.' : ''));
   }
 
@@ -766,6 +827,29 @@ function select(id, { fly = false, fromMap = false } = {}) {
   if (!fromMap) markers.get(id)?.openPopup();
   history.replaceState(null, '', `${location.pathname}${location.search}#s-${id}`);
 }
+
+// ---------- Moon ----------
+function renderMoon() {
+  const synodic = 29.530588853;
+  const age = ((((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 86400e3) % synodic) + synodic) % synodic;
+  const f = age / synodic;
+  const names = ['New moon', 'Waxing crescent', 'First quarter', 'Waxing gibbous', 'Full moon', 'Waning gibbous', 'Last quarter', 'Waning crescent'];
+  const name = names[Math.floor(((f * 8) + 0.5) % 8)];
+  // Draw the lit part: the terminator is an ellipse whose width follows the phase.
+  // Mirrored, because from New Zealand a waxing moon is lit on the left.
+  const r = 9, k = Math.cos(2 * Math.PI * f) * r;
+  const waxing = f < 0.5;
+  const outer = waxing ? 1 : 0;
+  const inner = k > 0 ? (waxing ? 0 : 1) : (waxing ? 1 : 0);
+  const d = `M10 1 A${r} ${r} 0 0 ${outer} 10 19 A${Math.abs(k).toFixed(2)} ${r} 0 0 ${inner} 10 1Z`;
+  const svg = `<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#2a2430"/><path d="${d}" fill="#ece6da" transform="matrix(-1 0 0 1 20 0)"/></svg>`;
+  const full = name === 'Full moon';
+  const m = $('#moon');
+  m.classList.toggle('full', full);
+  m.innerHTML = svg;
+  m.append(el('span', {}, `Tonight: ${name.toLowerCase()}. `, full ? el('b', { text: 'Werewolf activity likely.' }) : 'Werewolf risk low.'));
+}
+renderMoon();
 
 // ---------- Data ----------
 async function api(path, opts = {}) {
@@ -889,13 +973,30 @@ $('#locateBtn').addEventListener('click', () => {
   }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
 });
 map.on('click', (e) => { if (document.body.classList.contains('picking')) map.panTo(e.latlng); });
+// ---------- Steps ----------
+const steps = [...document.querySelectorAll('#reportForm .step')];
+let step = 0;
+function showStep(i, { focus = true } = {}) {
+  step = Math.max(0, Math.min(steps.length - 1, i));
+  steps.forEach((s, j) => { s.hidden = j !== step; });
+  document.querySelectorAll('.progress i').forEach((d, j) => d.classList.toggle('done', j <= step));
+  $('#stepCount').textContent = `Step ${step + 1} of ${steps.length}`;
+  $('#backBtn').hidden = step === 0;
+  $('#submitBtn').textContent = step === steps.length - 1 ? 'Log sighting' : 'Next';
+  $('#formError').textContent = '';
+  $('#stepBody').scrollTop = 0;
+  if (focus) steps[step].focus({ preventScroll: true });
+}
+$('#backBtn').addEventListener('click', () => showStep(step - 1));
+
 $('#confirmPick').addEventListener('click', () => {
   const c = map.getCenter();
   if (!inBounds(c.lat, c.lng)) { toast('Move the pin into the Wellington region.'); return; }
   state.pick = { lat: c.lat, lng: c.lng, place: describePlace(c.lat, c.lng) };
-  $('#pinSummary').textContent = `Pin: ${state.pick.place}`;
+  $('#pinSummary').textContent = `Pin: ${state.pick.place}.`;
   $('#formError').textContent = '';
   $('#reportDlg').showModal();
+  showStep(step);
 });
 $('#movePin').addEventListener('click', () => $('#reportDlg').close());
 
@@ -938,6 +1039,9 @@ $('#compass').addEventListener('click', (e) => {
   $('#compass').querySelectorAll('input').forEach((i) => { i.dataset.was = String(i === input); });
 });
 
+$('#speciesGrid').addEventListener('change', () => {
+  if (step === 0) setTimeout(() => { if (step === 0) showStep(1); }, 250);
+});
 $('#inDanger').addEventListener('change', (e) => { $('#dangerNote').hidden = !e.target.checked; });
 document.querySelectorAll('input[name="when"]').forEach((r) => r.addEventListener('change', () => {
   const earlier = $('#whenEarlier').checked;
@@ -992,6 +1096,7 @@ function resetForm() {
   $('#dangerNote').hidden = true; $('#earlierWrap').hidden = true;
   $('#formError').textContent = '';
   $('#compass').querySelectorAll('input').forEach((i) => { i.dataset.was = 'false'; });
+  showStep(0, { focus: false });
   const name = store.get('reporter', '');
   if (name) $('#reporter').value = name;
 }
@@ -1002,12 +1107,20 @@ $('#reportForm').addEventListener('submit', async (e) => {
   const f = e.target;
   const err = $('#formError');
   err.textContent = '';
-  if (!f.kind.value) { err.textContent = 'Choose what you saw.'; $('#speciesGrid input').focus(); return; }
+  if (!f.kind.value) { showStep(0); err.textContent = 'Choose what you saw.'; return; }
+  if (step < steps.length - 1) {
+    // Enter on an earlier step, or Next: move on rather than submitting.
+    if (step === 3 && $('#whenEarlier').checked && Number.isNaN(new Date($('#sightedAt').value).getTime())) {
+      err.textContent = 'Enter the time of the sighting.'; return;
+    }
+    showStep(step + 1);
+    return;
+  }
   let sighted_at = new Date().toISOString();
   if ($('#whenEarlier').checked) {
     const d = new Date($('#sightedAt').value);
-    if (Number.isNaN(d.getTime())) { err.textContent = 'Enter the time of the sighting.'; $('#sightedAt').focus(); return; }
-    if (d.getTime() > Date.now() + 10 * 60000 || d.getTime() < Date.now() - 30 * 86400e3) { err.textContent = 'The sighting time must be within the last 30 days.'; return; }
+    if (Number.isNaN(d.getTime())) { showStep(3); err.textContent = 'Enter the time of the sighting.'; return; }
+    if (d.getTime() > Date.now() + 10 * 60000 || d.getTime() < Date.now() - 30 * 86400e3) { showStep(3); err.textContent = 'The sighting time must be within the last 30 days.'; return; }
     sighted_at = d.toISOString();
   }
   const payload = {
@@ -1034,13 +1147,13 @@ $('#reportForm').addEventListener('submit', async (e) => {
     $('#reportDlg').close();
     endPick();
     resetForm();
-    toast('Sighting logged. Alerts sent.');
+    toast('Sighting logged. The living have been alerted.');
     await load();
     if (r.id) select(r.id, { fly: true });
   } catch (ex) {
     err.textContent = ex.message;
   } finally {
-    btn.disabled = false; btn.textContent = 'Log sighting';
+    btn.disabled = false; btn.textContent = step === steps.length - 1 ? 'Log sighting' : 'Next';
   }
 });
 

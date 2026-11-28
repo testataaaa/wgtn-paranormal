@@ -16,6 +16,7 @@ export const KINDS = {
 export const HAPPENINGS = [
   'Floated or hovered', 'Vanished suddenly', 'Strange sounds or voices', 'Cold spot',
   'Objects moved', 'Lights or electronics flickered', 'Followed me', 'Strange smell',
+  'Dog refused to go near it',
 ];
 
 export const DIRECTIONS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW', 'Vanished'];
